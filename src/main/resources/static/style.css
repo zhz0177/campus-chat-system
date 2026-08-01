@@ -1,0 +1,330 @@
+/* ==================== 校园即时通信系统 v2.0 — 样式表 ==================== */
+/* 布局由 Tailwind CSS 处理，此文件仅保留 JS 动态生成元素的样式 */
+
+/* ==================== 消息气泡 ==================== */
+.message-bubble {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 75%;
+    animation: fadeSlideUp 0.3s ease;
+}
+
+.message-bubble.own {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.message-content {
+    background: #fff;
+    padding: 10px 14px;
+    border-radius: 16px 16px 16px 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+}
+
+.message-bubble.own .message-content {
+    background: linear-gradient(135deg, #6366f1, #7c3aed);
+    color: #fff;
+    border: none;
+    border-radius: 16px 16px 4px 16px;
+}
+
+.message-sender {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6366f1;
+    margin-bottom: 3px;
+}
+
+.message-bubble.own .message-sender {
+    color: rgba(255,255,255,0.8);
+}
+
+.message-text {
+    font-size: 14px;
+    line-height: 1.6;
+    word-break: break-word;
+}
+
+.message-time {
+    font-size: 10px;
+    opacity: 0.5;
+    margin-top: 4px;
+}
+
+.message-file {
+    font-size: 13px;
+    color: #6366f1;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.message-file:hover {
+    text-decoration: underline;
+}
+
+/* 消息头像 */
+.msg-avatar {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #6366f1, #7c3aed);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.message-bubble.own .msg-avatar {
+    background: linear-gradient(135deg, #a78bfa, #c084fc);
+}
+
+/* ==================== 暗夜黑模式消息区适配 ==================== */
+#message-container.bg-dark-mode {
+    color: #e2e8f0;
+}
+
+#message-container.bg-dark-mode .message-content {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-color: #334155;
+}
+
+#message-container.bg-dark-mode .message-bubble.own .message-content {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    border: none;
+}
+
+#message-container.bg-dark-mode .message-sender {
+    color: #818cf8;
+}
+
+#message-container.bg-dark-mode .message-bubble.own .message-sender {
+    color: rgba(255,255,255,0.8);
+}
+
+#message-container.bg-dark-mode .system-msg {
+    color: #94a3b8;
+    background: rgba(148, 163, 184, 0.1);
+}
+
+/* ==================== 系统消息 ==================== */
+.system-msg {
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+    padding: 6px 16px;
+    background: rgba(148, 163, 184, 0.08);
+    border-radius: 20px;
+    align-self: center;
+    max-width: 80%;
+}
+
+/* ==================== 系统公告 ==================== */
+.announcement-bubble {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border: 2px solid #f59e0b;
+    border-radius: 16px;
+    padding: 14px 18px;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+    max-width: 85%;
+    align-self: center;
+    animation: fadeSlideUp 0.4s ease;
+}
+
+.announcement-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: #92400e;
+    margin-bottom: 6px;
+}
+
+.announcement-content {
+    font-size: 14px;
+    color: #78350f;
+    line-height: 1.6;
+    word-break: break-word;
+}
+
+.announcement-time {
+    font-size: 10px;
+    color: #a16207;
+    margin-top: 8px;
+    text-align: right;
+}
+
+/* ==================== 用户列表项 ==================== */
+.user-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.user-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.user-item.active {
+    background: rgba(99, 102, 241, 0.15);
+}
+
+.user-avatar {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #7c3aed);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.user-avatar::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    right: -1px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 2px solid #1e293b;
+}
+
+.user-info-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.user-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-status {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.user-item.active .user-name {
+    color: #818cf8;
+}
+
+/* 客服用户特殊样式 */
+.user-item.service-user .user-avatar {
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+}
+
+.user-item.service-user .user-avatar::after {
+    display: none;
+}
+
+/* ==================== 管理面板 ==================== */
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.badge.enabled {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge.disabled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.btn-small {
+    padding: 4px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-small.btn-danger {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.btn-small.btn-danger:hover {
+    background: #fecaca;
+}
+
+.btn-small.btn-success {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.btn-small.btn-success:hover {
+    background: #bbf7d0;
+}
+
+/* ==================== 消息提示 ==================== */
+.message.success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.message.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+/* ==================== 动画 ==================== */
+@keyframes fadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==================== 滚动条 ==================== */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.3);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.5);
+}

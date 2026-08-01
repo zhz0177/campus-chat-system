@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园即时通信系统 - 管理控制台</title>
+    <style>
+        :root {
+            --primary: #6366f1; --primary-dark: #4f46e5; --primary-light: #818cf8;
+            --accent: #8b5cf6;
+            --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+            --gradient-header: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+            --bg-app: #f1f5f9; --bg-card: #ffffff; --bg-sidebar: #f8fafc;
+            --text-primary: #0f172a; --text-secondary: #475569; --text-tertiary: #94a3b8;
+            --border: #e2e8f0; --border-light: #f1f5f9;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.03);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.05), 0 2px 8px rgba(0,0,0,0.03);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+            --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-full: 9999px;
+            --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-sans); background: var(--bg-app); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+
+        /* Top Bar */
+        .top-bar { background: var(--gradient-header); color: white; padding: 0 28px; height: 56px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 12px rgba(30,27,75,0.2); flex-shrink: 0; }
+        .top-bar h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+        .top-bar .info { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+        .top-bar .right { display: flex; gap: 10px; align-items: center; }
+        .ws-status { padding: 4px 12px; border-radius: var(--radius-full); font-size: 11px; font-weight: 700; }
+        .ws-status.connected { background: rgba(34,197,94,0.15); color: #4ade80; }
+        .ws-status.disconnected { background: rgba(239,68,68,0.15); color: #f87171; }
+        .back-btn { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 6px 14px; border-radius: var(--radius-full); cursor: pointer; text-decoration: none; font-size: 12px; font-weight: 600; font-family: var(--font-sans); transition: all var(--transition-fast); }
+        .back-btn:hover { background: rgba(255,255,255,0.2); }
+
+        /* Layout */
+        .main { display: flex; height: calc(100vh - 56px); }
+
+        /* Nav */
+        .nav { width: 220px; background: var(--bg-card); border-right: 1px solid var(--border); padding: 16px 0; flex-shrink: 0; }
+        .nav-item { padding: 11px 24px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-tertiary); transition: all var(--transition-fast); display: flex; align-items: center; gap: 10px; border-left: 3px solid transparent; }
+        .nav-item:hover { background: rgba(99,102,241,0.04); color: var(--text-secondary); }
+        .nav-item.active { background: rgba(99,102,241,0.06); color: var(--primary); border-left-color: var(--primary); font-weight: 700; }
+
+        /* Content */
+        .content { flex: 1; padding: 24px; overflow-y: auto; }
+        .panel { display: none; }
+        .panel.active { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Stats */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px; text-align: center; transition: all var(--transition-normal); cursor: default; position: relative; overflow: hidden; }
+        .stat-card::before { content: ''; position: absolute; top: -20px; right: -20px; width: 60px; height: 60px; border-radius: 50%; background: rgba(99,102,241,0.04); }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--primary-light); }
+        .stat-card .icon { font-size: 20px; margin-bottom: 8px; opacity: 0.6; }
+        .stat-card .num { font-size: 32px; font-weight: 800; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; }
+        .stat-card .label { font-size: 11px; color: var(--text-tertiary); margin-top: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Cards */
+        .card { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 16px; }
+        .card h3 { font-size: 15px; color: var(--text-primary); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: var(--bg-app); color: var(--text-secondary); padding: 10px 14px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+        td { padding: 11px 14px; border-bottom: 1px solid var(--border-light); color: var(--text-primary); }
+        tbody tr { transition: background var(--transition-fast); }
+        tbody tr:hover { background: rgba(99,102,241,0.03); }
+        tbody tr:last-child td { border-bottom: none; }
+
+        /* Buttons */
+        .btn { padding: 5px 12px; border: none; border-radius: var(--radius-sm); cursor: pointer; font-size: 11px; font-weight: 700; font-family: var(--font-sans); transition: all var(--transition-fast); }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-ban { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .btn-ban:hover { background: #dc2626; color: white; }
+        .btn-unban { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+        .btn-unban:hover { background: #059669; color: white; }
+        .btn-kick { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+        .btn-kick:hover { background: #ea580c; color: white; }
+        .btn-mute { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
+        .btn-mute:hover { background: #9333ea; color: white; }
+        .btn-primary { background: var(--gradient-primary); color: white; padding: 8px 18px; font-size: 13px; border-radius: var(--radius-sm); border: none; cursor: pointer; font-weight: 700; font-family: var(--font-sans); transition: all var(--transition-fast); box-shadow: 0 2px 8px rgba(99,102,241,0.2); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99,102,241,0.3); }
+
+        /* Badges */
+        .badge { display: inline-block; padding: 3px 10px; border-radius: var(--radius-full); font-size: 11px; font-weight: 700; }
+        .badge-online { background: #ecfdf5; color: #065f46; }
+        .badge-offline { background: var(--bg-app); color: var(--text-tertiary); }
+        .badge-banned { background: #fef2f2; color: #991b1b; }
+        .badge-admin { background: #eef2ff; color: #4338ca; }
+
+        /* Announcement Box */
+        .announcement-box { display: flex; gap: 10px; }
+        .announcement-box input { flex: 1; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; font-family: var(--font-sans); transition: all var(--transition-fast); }
+        .announcement-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.08); }
+
+        /* Online Monitor */
+        .online-monitor { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+        .online-user-card { background: var(--bg-app); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; text-align: center; transition: all var(--transition-fast); }
+        .online-user-card:hover { border-color: var(--primary-light); box-shadow: var(--shadow-sm); }
+        .online-user-card .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--gradient-primary); color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-weight: 700; font-size: 14px; }
+        .online-user-card .name { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+        .online-user-card .role-tag { font-size: 10px; margin-top: 4px; }
+        .online-user-card .actions { margin-top: 8px; display: flex; gap: 4px; justify-content: center; }
+
+        /* Sensitive Words */
+        .word-input-row { display: flex; gap: 10px; margin-bottom: 16px; }
+        .word-input-row input { flex: 1; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; font-family: var(--font-sans); }
+        .word-input-row input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.08); }
+        .word-input-row select { padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-family: var(--font-sans); background: var(--bg-card); }
+
+        /* Toast */
+        .toast { position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: var(--radius-sm); color: white; font-size: 13px; font-weight: 600; z-index: 9999; box-shadow: var(--shadow-lg); animation: slideIn 0.3s ease; font-family: var(--font-sans); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        .toast.success { background: #059669; }
+        .toast.error { background: #dc2626; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.4); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-overlay.show { display: flex; }
+        .modal-box { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; width: 400px; max-width: 90%; box-shadow: var(--shadow-lg); border: 1px solid var(--border); animation: modalIn 0.25s ease; }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .modal-box h4 { margin-bottom: 16px; font-size: 16px; color: var(--text-primary); }
+        .modal-box input, .modal-box select { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 12px; font-size: 14px; font-family: var(--font-sans); }
+        .modal-box input:focus, .modal-box select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.08); }
+        .modal-box .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+
+        /* Log */
+        .log-entry { padding: 10px 0; border-bottom: 1px solid var(--border-light); font-size: 12px; color: var(--text-secondary); }
+        .log-entry .time { color: var(--text-tertiary); font-size: 11px; }
+        .log-entry .action { font-weight: 700; color: var(--primary); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="top-bar">
+        <div>
+            <h1>⚙️ 管理控制台</h1>
+            <div class="info" id="adminInfo">管理员: -</div>
+        </div>
+        <div class="right">
+            <span class="ws-status disconnected" id="wsStatus">● 未连接</span>
+            <a href="/" class="back-btn">← 返回聊天</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <!-- 左侧导航 -->
+        <div class="nav">
+            <div class="nav-item active" onclick="switchPanel('dashboard')">📊 系统仪表盘</div>
+            <div class="nav-item" onclick="switchPanel('users')">👥 用户管理</div>
+            <div class="nav-item" onclick="switchPanel('monitor')">👁️ 在线监控</div>
+            <div class="nav-item" onclick="switchPanel('announcement')">📢 系统公告</div>
+            <div class="nav-item" onclick="switchPanel('sensitive')">🛡️ 敏感词管理</div>
+            <div class="nav-item" onclick="switchPanel('audit')">📋 审计日志</div>
+        </div>
+
+        <!-- 内容区 -->
+        <div class="content">
+            <!-- 仪表盘 -->
+            <div id="dashboard" class="panel active">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="icon">👥</div><div class="num" id="statTotal">-</div><div class="label">总用户数</div></div>
+                    <div class="stat-card"><div class="icon">🟢</div><div class="num" id="statOnline">-</div><div class="label">在线用户</div></div>
+                    <div class="stat-card"><div class="icon">🚫</div><div class="num" id="statBanned">-</div><div class="label">封禁用户</div></div>
+                    <div class="stat-card"><div class="icon">🛡️</div><div class="num" id="statSensitive">-</div><div class="label">敏感词数</div></div>
+                    <div class="stat-card"><div class="icon">📋</div><div class="num" id="statAudit">-</div><div class="label">审计日志</div></div>
+                </div>
+                <button class="btn-primary" onclick="loadDashboard()">🔄 刷新数据</button>
+            </div>
+
+            <!-- 用户管理 -->
+            <div id="users" class="panel">
+                <div class="card">
+                    <h3>👥 全部用户</h3>
+                    <table>
+                        <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>状态</th><th>封禁</th><th>操作</th></tr></thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 在线监控 -->
+            <div id="monitor" class="panel">
+                <div class="card">
+                    <h3>👁️ 实时在线用户 <span id="onlineCountBadge" class="badge badge-online">0</span></h3>
+                    <div class="online-monitor" id="onlineMonitorGrid"></div>
+                </div>
+            </div>
+
+            <!-- 系统公告 -->
+            <div id="announcement" class="panel">
+                <div class="card">
+                    <h3>📢 发送系统公告</h3>
+                    <p style="color:var(--text-tertiary);font-size:12px;margin-bottom:16px;">公告将以高亮置顶显示在所有在线用户的聊天界面顶部。</p>
+                    <div class="announcement-box">
+                        <input type="text" id="announcementInput" placeholder="输入公告内容..." maxlength="500">
+                        <button class="btn-primary" onclick="sendAnnouncement()">📢 发送</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>📜 发送记录</h3>
+                    <div id="announcementLog" style="max-height:400px;overflow-y:auto;"></div>
+                </div>
+            </div>
+
+            <!-- 敏感词管理 -->
+            <div id="sensitive" class="panel">
+                <div class="card">
+                    <h3>🛡️ 敏感词库</h3>
+                    <div class="word-input-row">
+                        <input type="text" id="newWordInput" placeholder="输入敏感词">
+                        <select id="newWordLevel">
+                            <option value="1">一般</option>
+                            <option value="2">严重</option>
+                            <option value="3">极严重</option>
+                        </select>
+                        <button class="btn-primary" onclick="addSensitiveWord()">添加</button>
+                    </div>
+                    <table>
+                        <thead><tr><th>ID</th><th>敏感词</th><th>等级</th><th>状态</th><th>操作</th></tr></thead>
+                        <tbody id="sensitiveWordsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 审计日志 -->
+            <div id="audit" class="panel">
+                <div class="card">
+                    <h3>📋 管理员操作日志</h3>
+                    <table>
+                        <thead><tr><th>时间</th><th>管理员</th><th>操作</th><th>目标用户</th><th>详情</th></tr></thead>
+                        <tbody id="auditLogBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 踢人确认模态框 -->
+    <div class="modal-overlay" id="kickModal">
+        <div class="modal-box">
+            <h4>⚠️ 确认踢出用户</h4>
+            <p id="kickTargetInfo" style="margin-bottom:16px;color:var(--text-secondary);font-size:14px;"></p>
+            <div class="modal-actions">
+                <button class="btn" onclick="closeModal('kickModal')" style="background:var(--bg-app);border:1px solid var(--border);padding:8px 16px;">取消</button>
+                <button class="btn btn-ban" id="kickConfirmBtn" style="padding:8px 16px;">确认踢出</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 禁言模态框 -->
+    <div class="modal-overlay" id="muteModal">
+        <div class="modal-box">
+            <h4>🔇 禁言用户</h4>
+            <p id="muteTargetInfo" style="margin-bottom:12px;color:var(--text-secondary);font-size:14px;"></p>
+            <label style="font-size:12px;color:var(--text-tertiary);font-weight:600;">禁言时长（秒）</label>
+            <input type="number" id="muteDuration" value="300" min="10" max="86400">
+            <div class="modal-actions">
+                <button class="btn" onclick="closeModal('muteModal')" style="background:var(--bg-app);border:1px solid var(--border);padding:8px 16px;">取消</button>
+                <button class="btn btn-mute" id="muteConfirmBtn" style="padding:8px 16px;">确认禁言</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 全局变量 ====================
+        let adminUsername = '';
+        let adminWs = null;
+        let onlineUsersList = [];
+
+        // ==================== 初始化 ====================
+        window.onload = function() {
+            adminUsername = localStorage.getItem('chat_username') || '';
+            const userRole = localStorage.getItem('chat_role') || '';
+            if (!adminUsername || userRole !== 'admin') {
+                const params = new URLSearchParams(window.location.search);
+                adminUsername = params.get('admin') || adminUsername;
+            }
+            if (!adminUsername) { alert('请先登录管理员账号'); window.location.href = '/'; return; }
+            document.getElementById('adminInfo').textContent = '管理员: ' + adminUsername;
+            connectAdminWebSocket();
+            loadDashboard();
+        };
+
+        // ==================== 面板切换 ====================
+        function switchPanel(name) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(name).classList.add('active');
+            event.target.classList.add('active');
+            switch(name) {
+                case 'dashboard': loadDashboard(); break;
+                case 'users': loadUsers(); break;
+                case 'monitor': updateMonitor(); break;
+                case 'sensitive': loadSensitiveWords(); break;
+                case 'audit': loadAuditLogs(); break;
+            }
+        }
+
+        // ==================== WebSocket ====================
+        function connectAdminWebSocket() {
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+            const wsUrl = wsProtocol + window.location.host + '/ws-chat?username=' + encodeURIComponent(adminUsername);
+            adminWs = new WebSocket(wsUrl);
+            adminWs.onopen = function() {
+                document.getElementById('wsStatus').textContent = '● 已连接';
+                document.getElementById('wsStatus').className = 'ws-status connected';
+            };
+            adminWs.onmessage = function(event) {
+                try { handleAdminMessage(JSON.parse(event.data)); } catch(e) {}
+            };
+            adminWs.onclose = function() {
+                document.getElementById('wsStatus').textContent = '● 已断开';
+                document.getElementById('wsStatus').className = 'ws-status disconnected';
+                setTimeout(connectAdminWebSocket, 3000);
+            };
+        }
+
+        function handleAdminMessage(msg) {
+            switch(msg.type) {
+                case 'ONLINE_LIST':
+                    try { onlineUsersList = JSON.parse(msg.content); updateMonitor(); } catch(e) {}
+                    break;
+                case 'ADMIN_RESULT': showToast('✅ ' + msg.content, 'success'); break;
+                case 'ERROR': showToast('❌ ' + msg.content, 'error'); break;
+            }
+        }
+
+        // ==================== 仪表盘 ====================
+        async function loadDashboard() {
+            try {
+                const resp = await fetch('/api/admin/dashboard', { headers: { 'X-Admin-User': adminUsername } });
+                const data = await resp.json();
+                if (data.success) {
+                    document.getElementById('statTotal').textContent = data.totalUsers;
+                    document.getElementById('statOnline').textContent = data.onlineUsers;
+                    document.getElementById('statBanned').textContent = data.bannedUsers;
+                    document.getElementById('statSensitive').textContent = data.sensitiveWords;
+                    document.getElementById('statAudit').textContent = data.auditLogs;
+                }
+            } catch(e) { console.error('加载仪表盘失败:', e); }
+        }
+
+        // ==================== 用户管理 ====================
+        async function loadUsers() {
+            try {
+                const resp = await fetch('/api/admin/users?page=1&size=100', { headers: { 'X-Admin-User': adminUsername } });
+                const data = await resp.json();
+                if (data.success) {
+                    const tbody = document.getElementById('usersTableBody');
+                    tbody.innerHTML = '';
+                    data.users.forEach(u => {
+                        const roleTag = u.role === 'admin' ? '<span class="badge badge-admin">管理员</span>' : '用户';
+                        const statusTag = u.status === 1 ? '<span class="badge badge-online">在线</span>' : '<span class="badge badge-offline">离线</span>';
+                        const banTag = u.isBanned === 1 ? ' <span class="badge badge-banned">封禁</span>' : '';
+                        const actions = u.username === adminUsername ? '<span style="color:var(--text-tertiary);font-size:11px;">当前管理员</span>' : `
+                            <button class="btn btn-kick" onclick="confirmKick('${u.username}')">踢出</button>
+                            <button class="btn btn-mute" onclick="confirmMute('${u.username}')">禁言</button>
+                            ${u.isBanned === 1
+                                ? `<button class="btn btn-unban" onclick="toggleBan(${u.id},'${u.username}',0)">解封</button>`
+                                : `<button class="btn btn-ban" onclick="toggleBan(${u.id},'${u.username}',1)">封禁</button>`
+                            }
+                        `;
+                        const row = document.createElement('tr');
+                        row.innerHTML = `<td>${u.id}</td><td>${u.username}</td><td>${u.nickname||'-'}</td><td>${roleTag}</td><td>${statusTag}${banTag}</td><td>${u.isBanned===1?'是':'否'}</td><td>${actions}</td>`;
+                        tbody.appendChild(row);
+                    });
+                }
+            } catch(e) { console.error('加载用户列表失败:', e); }
+        }
+
+        async function toggleBan(userId, username, banStatus) {
+            const action = banStatus === 1 ? '封禁' : '解封';
+            if (!confirm(`确定要${action}用户 ${username} 吗？`)) return;
+            try {
+                const resp = await fetch('/api/admin/ban', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Admin-User': adminUsername },
+                    body: JSON.stringify({ userId, isBanned: banStatus, reason: '管理员手动操作' })
+                });
+                const data = await resp.json();
+                if (data.success) { showToast(data.message, 'success'); loadUsers(); }
+                else { showToast(data.message, 'error'); }
+            } catch(e) { showToast('操作失败', 'error'); }
+        }
+
+        // ==================== 踢人/禁言 ====================
+        function confirmKick(username) {
+            document.getElementById('kickTargetInfo').textContent = `确定要将用户 "${username}" 强制踢出聊天室吗？`;
+            document.getElementById('kickModal').classList.add('show');
+            document.getElementById('kickConfirmBtn').onclick = function() {
+                doKick(username); closeModal('kickModal');
+            };
+        }
+        function doKick(username) {
+            if (!adminWs || adminWs.readyState !== WebSocket.OPEN) { showToast('WebSocket 未连接', 'error'); return; }
+            adminWs.send(JSON.stringify({ type: 'ADMIN_KICK', target: username }));
+        }
+        function confirmMute(username) {
+            document.getElementById('muteTargetInfo').textContent = `禁言用户: ${username}`;
+            document.getElementById('muteModal').classList.add('show');
+            document.getElementById('muteConfirmBtn').onclick = function() {
+                const duration = parseInt(document.getElementById('muteDuration').value) || 300;
+                doMute(username, duration); closeModal('muteModal');
+            };
+        }
+        function doMute(username, duration) {
+            if (!adminWs || adminWs.readyState !== WebSocket.OPEN) { showToast('WebSocket 未连接', 'error'); return; }
+            adminWs.send(JSON.stringify({ type: 'ADMIN_MUTE', target: username, duration: duration }));
+        }
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+        // ==================== 在线监控 ====================
+        function updateMonitor() {
+            const grid = document.getElementById('onlineMonitorGrid');
+            const badge = document.getElementById('onlineCountBadge');
+            grid.innerHTML = '';
+            badge.textContent = onlineUsersList.length;
+            onlineUsersList.forEach(u => {
+                const card = document.createElement('div');
+                card.className = 'online-user-card';
+                const initial = u.username.charAt(0).toUpperCase();
+                const roleLabel = u.role === 'admin' ? '<span class="badge badge-admin">管理员</span>' :
+                                  u.role === 'service' ? '<span class="badge" style="background:#fff7ed;color:#ea580c;">客服</span>' : '';
+                const actions = (u.username !== adminUsername && u.role !== 'service') ? `
+                    <div class="actions">
+                        <button class="btn btn-kick" onclick="confirmKick('${u.username}')">踢出</button>
+                        <button class="btn btn-mute" onclick="confirmMute('${u.username}')">禁言</button>
+                    </div>` : '';
+                card.innerHTML = `<div class="avatar">${initial}</div><div class="name">${u.username}</div><div class="role-tag">${roleLabel}</div>${actions}`;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==================== 系统公告 ====================
+        function sendAnnouncement() {
+            const input = document.getElementById('announcementInput');
+            const content = input.value.trim();
+            if (!content) { showToast('请输入公告内容', 'error'); return; }
+            if (!adminWs || adminWs.readyState !== WebSocket.OPEN) { showToast('WebSocket 未连接', 'error'); return; }
+            adminWs.send(JSON.stringify({ type: 'SYSTEM_ANNOUNCEMENT', content: content }));
+            const logDiv = document.getElementById('announcementLog');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const time = document.createElement('span');
+            time.className = 'time';
+            time.textContent = new Date().toLocaleString('zh-CN');
+            const action = document.createElement('span');
+            action.className = 'action';
+            action.textContent = ' 发布公告: ';
+            const text = document.createElement('span');
+            text.textContent = content;
+            entry.appendChild(time);
+            entry.appendChild(action);
+            entry.appendChild(text);
+            logDiv.prepend(entry);
+            input.value = '';
+            showToast('公告已发送', 'success');
+        }
+
+        // ==================== 敏感词管理 ====================
+        async function loadSensitiveWords() {
+            try {
+                const resp = await fetch('/api/admin/sensitive-words', { headers: { 'X-Admin-User': adminUsername } });
+                const data = await resp.json();
+                if (data.success) {
+                    const tbody = document.getElementById('sensitiveWordsBody');
+                    tbody.innerHTML = '';
+                    data.words.forEach(w => {
+                        const levelText = ['', '一般', '严重', '极严重'][w.level] || '未知';
+                        const levelColor = ['', '#f59e0b', '#dc2626', '#9333ea'][w.level] || '#999';
+                        const row = document.createElement('tr');
+                        const wordCell = document.createElement('td');
+                        wordCell.textContent = w.word;
+                        row.innerHTML = `<td>${w.id}</td>`;
+                        row.appendChild(wordCell);
+                        row.innerHTML += `<td><span style="color:${levelColor};font-weight:700;">${levelText}</span></td><td>${w.enabled===1?'<span class="badge badge-online">启用</span>':'<span class="badge badge-offline">禁用</span>'}</td><td><button class="btn btn-ban" onclick="deleteSensitiveWord(${w.id})">删除</button></td>`;
+                        tbody.appendChild(row);
+                    });
+                }
+            } catch(e) { console.error('加载敏感词失败:', e); }
+        }
+
+        async function addSensitiveWord() {
+            const word = document.getElementById('newWordInput').value.trim();
+            const level = parseInt(document.getElementById('newWordLevel').value);
+            if (!word) { showToast('请输入敏感词', 'error'); return; }
+            try {
+                const resp = await fetch('/api/admin/sensitive-words', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Admin-User': adminUsername },
+                    body: JSON.stringify({ word, level })
+                });
+                const data = await resp.json();
+                if (data.success) { showToast('敏感词已添加', 'success'); document.getElementById('newWordInput').value = ''; loadSensitiveWords(); }
+                else { showToast(data.message, 'error'); }
+            } catch(e) { showToast('添加失败', 'error'); }
+        }
+
+        async function deleteSensitiveWord(id) {
+            if (!confirm('确定删除此敏感词？')) return;
+            try {
+                const resp = await fetch('/api/admin/sensitive-words/' + id, { method: 'DELETE', headers: { 'X-Admin-User': adminUsername } });
+                const data = await resp.json();
+                if (data.success) { showToast('已删除', 'success'); loadSensitiveWords(); }
+            } catch(e) { showToast('删除失败', 'error'); }
+        }
+
+        // ==================== 审计日志 ====================
+        async function loadAuditLogs() {
+            try {
+                const resp = await fetch('/api/admin/audit-logs?page=1&size=100', { headers: { 'X-Admin-User': adminUsername } });
+                const data = await resp.json();
+                if (data.success) {
+                    const tbody = document.getElementById('auditLogBody');
+                    tbody.innerHTML = '';
+                    data.logs.forEach(log => {
+                        const row = document.createElement('tr');
+                        const time = new Date(log.createdAt).toLocaleString('zh-CN');
+                        const timeCell = document.createElement('td');
+                        timeCell.textContent = time;
+                        const adminCell = document.createElement('td');
+                        adminCell.textContent = log.adminUsername;
+                        const targetCell = document.createElement('td');
+                        targetCell.textContent = log.targetUser || '-';
+                        const detailCell = document.createElement('td');
+                        detailCell.textContent = log.details || '-';
+                        row.appendChild(timeCell);
+                        row.appendChild(adminCell);
+                        const actionCell = document.createElement('td');
+                        const actionSpan = document.createElement('span');
+                        actionSpan.className = 'action';
+                        actionSpan.textContent = log.action;
+                        actionCell.appendChild(actionSpan);
+                        row.appendChild(actionCell);
+                        row.appendChild(targetCell);
+                        row.appendChild(detailCell);
+                        tbody.appendChild(row);
+                    });
+                }
+            } catch(e) { console.error('加载审计日志失败:', e); }
+        }
+
+        // ==================== 工具函数 ====================
+        function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+    </script>
+</body>
+</html>

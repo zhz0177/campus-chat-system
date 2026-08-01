@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.design.mapper.UserMapper">
+
+    <!-- 根据用户名查询用户 -->
+    <select id="findByUsername" resultType="org.example.design.entity.User">
+        SELECT * FROM users WHERE username = #{username}
+    </select>
+
+    <!-- 根据ID查询用户 -->
+    <select id="findById" resultType="org.example.design.entity.User">
+        SELECT * FROM users WHERE id = #{id}
+    </select>
+
+    <!-- 插入新用户 -->
+    <insert id="insertUser" parameterType="org.example.design.entity.User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (username, password, nickname, email, avatar, status, role, is_banned, created_at, updated_at)
+        VALUES (#{username}, #{password}, #{nickname}, #{email}, #{avatar}, #{status}, #{role}, #{isBanned}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <!-- 根据用户名更新最后登录时间 -->
+    <update id="updateLastLoginTime">
+        UPDATE users SET last_login_time = NOW() WHERE username = #{username}
+    </update>
+
+    <!-- 更新用户封禁状态 -->
+    <update id="updateBanned">
+        UPDATE users SET is_banned = #{isBanned}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <!-- 查询所有用户（含分页） -->
+    <select id="findAllUsersPaged" resultType="org.example.design.entity.User">
+        SELECT * FROM users ORDER BY id LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 统计用户总数 -->
+    <select id="countUsers" resultType="int">
+        SELECT COUNT(*) FROM users
+    </select>
+
+    <!-- 更新用户在线状态 -->
+    <update id="updateStatus">
+        UPDATE users
+        SET status = #{status}, updated_at = CURRENT_TIMESTAMP
+        WHERE username = #{username}
+    </update>
+
+    <!-- 更新用户启用/禁用状态 -->
+    <update id="updateEnabled">
+        UPDATE users
+        SET enabled = #{enabled}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 查询所有在线用户 -->
+    <select id="findOnlineUsers" resultType="org.example.design.entity.User">
+        SELECT * FROM users WHERE status = 1 ORDER BY username
+    </select>
+
+    <!-- 查询所有用户 -->
+    <select id="findAllUsers" resultType="org.example.design.entity.User">
+        SELECT * FROM users ORDER BY id
+    </select>
+
+</mapper>

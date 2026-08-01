@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.design.mapper.MessageMapper">
+
+    <!-- 插入消息记录 -->
+    <insert id="insertMessage" parameterType="org.example.design.entity.Message">
+        INSERT INTO messages (sender_id, receiver_id, message_type, content, file_url, send_time, is_read)
+        VALUES (#{senderId}, #{receiverId}, #{messageType}, #{content}, #{fileUrl}, #{sendTime}, #{isRead})
+    </insert>
+
+    <!-- 查询点对点消息历史 -->
+    <select id="getMessageHistory" resultType="org.example.design.entity.Message">
+        SELECT m.*, u1.username as senderUsername, u2.username as receiverUsername
+        FROM messages m
+        LEFT JOIN users u1 ON m.sender_id = u1.id
+        LEFT JOIN users u2 ON m.receiver_id = u2.id
+        WHERE (m.sender_id = #{senderId} AND m.receiver_id = #{receiverId})
+           OR (m.sender_id = #{receiverId} AND m.receiver_id = #{senderId})
+        ORDER BY m.send_time ASC
+    </select>
+
+    <!-- 查询群聊消息历史 -->
+    <select id="getGroupMessages" resultType="org.example.design.entity.Message">
+        SELECT m.*, u.username as senderUsername, null as receiverUsername
+        FROM messages m
+        LEFT JOIN users u ON m.sender_id = u.id
+        WHERE m.message_type = 'GROUP'
+        ORDER BY m.send_time DESC
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 根据用户ID查询所有相关消息 -->
+    <select id="getMessagesByUserId" resultType="org.example.design.entity.Message">
+        SELECT m.*, u1.username as senderUsername, u2.username as receiverUsername
+        FROM messages m
+        LEFT JOIN users u1 ON m.sender_id = u1.id
+        LEFT JOIN users u2 ON m.receiver_id = u2.id
+        WHERE m.sender_id = #{userId} OR m.receiver_id = #{userId}
+        ORDER BY m.send_time DESC
+    </select>
+
+    <!-- 更新消息已读状态 -->
+    <update id="updateReadStatus">
+        UPDATE messages
+        SET is_read = 1
+        WHERE id = #{messageId}
+    </update>
+
+</mapper>

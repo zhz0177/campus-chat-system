@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.design.mapper.SensitiveWordMapper">
+
+    <select id="findAllEnabled" resultType="org.example.design.entity.SensitiveWord">
+        SELECT * FROM sensitive_words WHERE enabled = 1 ORDER BY level DESC
+    </select>
+
+    <select id="findAll" resultType="org.example.design.entity.SensitiveWord">
+        SELECT * FROM sensitive_words ORDER BY level DESC, id
+    </select>
+
+    <insert id="insertWord" parameterType="org.example.design.entity.SensitiveWord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sensitive_words (word, level, enabled, created_at)
+        VALUES (#{word}, #{level}, #{enabled}, #{createdAt})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM sensitive_words WHERE id = #{id}
+    </delete>
+
+    <update id="updateEnabled">
+        UPDATE sensitive_words SET enabled = #{enabled} WHERE id = #{id}
+    </update>
+
+</mapper>
